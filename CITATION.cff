@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: If you use these results, please cite the preprint.
+title: Fixed-parameter recognition of knapsack facets by parity midpoints
+authors:
+- family-names: SMC
+keywords:
+- knapsack-problem
+- integer-programming
+- polyhedral-combinatorics
+- facet-recognition
+- fixed-parameter-tractability
+- parameterized-complexity
+- mathematical-optimization
+- cutting-planes
+- lean4
+preferred-citation:
+  type: unpublished
+  title: Fixed-parameter recognition of knapsack facets by parity midpoints
+  authors:
+  - family-names: SMC
+  year: 2026
+  notes: Preprint

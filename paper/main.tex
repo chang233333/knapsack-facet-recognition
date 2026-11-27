@@ -1,0 +1,125 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{1.25em}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}
+\raggedbottom
+\widowpenalty=7000 \clubpenalty=7000
+\hypersetup{pdftitle={Fixed-parameter recognition of knapsack facets by parity midpoints}}
+\begin{document}
+\begin{center}\vspace*{.2em}
+{\LARGE\bfseries Fixed-parameter recognition of knapsack facets by parity midpoints\par}
+\end{center}
+\begin{abstract}
+Given a binary knapsack and an inequality with \(K\) distinct positive coefficients, we decide in fixed-parameter time whether the inequality defines a facet. The algorithm returns the dimension of any nonempty tight face and an affine basis of tight knapsack points. Its integer programs have at most \(2(K+1)\) variables. The main step recovers the span of the tight points from one-coordinate slices of item-count profiles. Two profiles of the same parity have a feasible integral midpoint. Its unused capacity pays for all but at most one of the item exchanges in a prefix identity. A second midpoint, taken in a single coordinate slice, recovers that last direction.
+\end{abstract}
+
+\section{Recognition with few coefficient values}
+
+Let \(P=\conv\{x\in\{0,1\}^n:w^\mathsf T x\le b\}\), with positive integral weights and nonnegative capacity. Consider an integral candidate \(\alpha^\mathsf T x\le\beta\). Delete items heavier than \(b\). The remaining \(n\) coordinates give \(\dim P=n\), since the origin and all unit vectors are feasible. If \(n=0\) there is no nonempty facet. A negative coefficient can be discarded for the validity and tight-point computations. Clearing a selected item with negative coefficient preserves feasibility and strictly increases the left-hand side, so a valid inequality is tight only when these items are absent. Append their zero coordinates to the returned tight points before comparing the face dimension with \(n-1\). We henceforth take \(\alpha\ge0\).
+
+Chen and Zhu gave a recognition algorithm with time \(n^{K+O(1)}\) for \(K\) distinct positive coefficients and asked for fixed-parameter tractability \cite[\S5]{cz}. Grouping equal coefficients allows a low-dimensional test for validity. The dimension of the tight face also depends on which items within each group occur in tight points. A rank-counting reduction \cite[\S\S3,5]{ranknote} separates the within-group exchanges from the span of the cheapest representatives and computes that span using lattice-point counts. We recover it by optimizing a linear order over a small collection of profile slices.
+
+\begin{theorem}\label{main}
+Let \(q\le K+1\) be the number of coefficient groups, including the zero group when present. Facet recognition uses at most
+\[
+ 1+(n-q)+2^q(1+n+q)
+\]
+integer feasibility or linear optimization calls, each with at most \(2q\) integer variables and \(O(n+q)\) inequalities. All remaining operations take \(2^{O(q)}\operatorname{poly}(n,L)\) bit time, where \(L\) is the binary input length. For a valid inequality the algorithm determines whether the tight face is empty and returns an affine basis when it is nonempty.
+\end{theorem}
+
+\section{Prefix points and feasible exchanges}
+
+Number the coefficient groups \(j=1,\ldots,q\), with coefficient \(\gamma_j\), size \(n_j\), and weights \(w_{j,1}\le\cdots\le w_{j,n_j}\). A profile \(z\) records the number of selected items in each group. Write \(p(z)\) for the point selecting the first \(z_j\) items of each group, and put
+\[
+ F_j(t)=\sum_{r=1}^{t}w_{j,r},\quad F(z)=\sum_j F_j(z_j),\quad P_z=(1,p(z)).
+\]
+A profile has a tight feasible realization exactly when it belongs to
+\[
+ Z=\{z\in\Z^q:0\le z_j\le n_j,\ \gamma^\mathsf Tz=\beta,\ F(z)\le b\}.
+\]
+For two indices \(i<k\) in the same group, call the pair exchangeable if some tight feasible point selects \(k\) and omits \(i\). Switching from \(k\) to \(i\) then gives another tight point. Write \(D_{ik}=(0,e_k-e_i)\), with the group implicit, and let \(U\) be the rational span of the exchangeable directions.
+
+\begin{lemma}\label{exchange}
+The span of \((1,x)\) over all tight feasible binary points \(x\) is
+\(U+\operatorname{span}_{\Q}\{P_z:z\in Z\}\). Exchangeable adjacent pairs suffice to generate \(U\).
+\end{lemma}
+\begin{proof}
+Each exchangeable direction is a difference of tight points, and each prefix in the formula is itself tight. Conversely, move any tight point to its prefix by repeatedly replacing a selected item by an omitted earlier item. Each replacement weakly decreases weight and realizes the exchange in the definition.
+
+Suppose \(k\) is selected and \(i\) omitted in a witness. Fix \(i\le t<t+1\le k\). If \(t\) is selected, replace it by \(i\). If \(t+1\) is omitted, put \(t+1\) in place of \(k\). A replacement at a coincident endpoint is never needed, and when both replacements are needed they involve disjoint items. The resulting tight point selects \(t+1\) and omits \(t\). Summing the adjacent directions gives \(D_{ik}\).
+\end{proof}
+
+\section{A missing exchange at an integral midpoint}
+
+Fix two profiles \(a,z\in Z\) with the same coordinatewise parity. Their midpoint \(m=(a+z)/2\) is integral. Each \(F_j\) extends by linear interpolation to a convex function, so \(F(m)\le b\) and \(m\in Z\).
+
+In group \(j\), let \(\ell=\min(a_j,z_j)\) and \(h=|a_j-z_j|/2\). Pair item \(\ell+r\) with item \(\ell+h+r\) for \(1\le r\le h\). For each pair \(e\), let \(D_e\) point from the earlier item to the later one, and let \(\delta_e\) be the corresponding nonnegative weight increase. In both endpoint prefixes the first \(\ell\) items occur. The next \(2h\) occur in exactly one endpoint prefix, whereas the midpoint uses their first half. Subtraction therefore gives the identities
+\begin{align}
+ P_z+P_a-2P_m &= \sum_e D_e,\label{pid}\\
+ F(z)+F(a)-2F(m)&=\sum_e\delta_e.\label{fid}
+\end{align}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.66\linewidth]{figures/prefix.pdf}
+\caption{One coefficient group with endpoint counts \(1,5\). Shaded entries are selected. The bottom row is \(p(1)+p(5)-2p(3)\). Pairing items \(2,4\) and \(3,5\) gives the two exchange directions.}\label{prefixfig}
+\end{figure}
+
+\begin{lemma}\label{onebad}
+Among all the pairs in \eqref{pid}, across all groups, at most one is not exchangeable.
+\end{lemma}
+\begin{proof}
+Set \(s=b-F(m)\). By \eqref{fid}, \(\sum_e\delta_e\le2s\). If \(\delta_e\le s\), replacing the earlier item of the pair in \(p(m)\) by the later item gives a tight feasible witness. Two pairs that fail this test would have total increment strictly larger than \(2s\).
+\end{proof}
+
+Choose an integer linear form \(H\) that takes distinct values on the count box. For instance, take mixed-radix weights with radices \(n_j+1\), so that \(H\) implements lexicographic order. For each nonempty parity class choose its \(H\)-minimum \(a\). For each \(j\) and each \(t\in\{0,\ldots,n_j\}\), also take the \(H\)-minimum of the slice \(z_j=t\) in that parity class when the slice is nonempty. Call these profiles representatives.
+
+\begin{proposition}\label{span}
+The rows \(P_y\) of the representatives, together with \(U\), span all rows \(P_z\), \(z\in Z\).
+\end{proposition}
+\begin{proof}
+Let \(W\) be the proposed span. Induct on \(H(z)\) over the whole box, using the representative \(a\) of the parity class of the current \(z\). If \(z=a\), the row is in \(W\). Otherwise \(H(m)<H(z)\) by linearity and minimality of \(a\), so \(P_m\in W\). This induction uses all parity classes since the midpoint can change parity. If all pairs in \eqref{pid} are exchangeable, then \(P_z\in W\).
+
+Suppose the one exceptional pair \(e\) belongs to group \(j\). Let \(y\) be the selected representative in the slice \(y_j=z_j\) of the same class. The pairs in group \(j\) depend only on \(a_j,z_j\), so the same pair \(e\) occurs for \(a,y\). Exchangeability is a property of the original tight points. Lemma~\ref{onebad} therefore puts every other pair of \(a,y\) in \(U\). The row \(P_y\) already belongs to \(W\). Since \(H(y)\le H(z)\), the midpoint of \(a,y\) is either \(a\) or precedes \(z\). Applying \eqref{pid} to \(a,y\) and subtracting all its exchangeable directions puts \(D_e\) in \(W\). Returning to \eqref{pid} for \(a,z\) gives \(P_z\in W\).
+\end{proof}
+
+For a concrete instance, give four groups coefficients \(1,2,3,4\) and sizes \(2,4,4,4\). The two weights in the first group are \(9,11\) and every other item weighs ten times its coefficient. Take \(b=160\) and \(\beta=16\). In the all-even class, the lexicographic minimum is \(a=(0,0,0,4)\). For \(z=(2,4,2,0)\), the midpoint \((1,2,1,2)\) has one unit of slack. The first-group exchange costs two, and choosing the heavier item alone in that group makes any tight profile overweight. The slice \(z_1=2\) has minimum \(y=(2,0,2,2)\). Its prefix identity contains exactly the same exceptional direction, as required by Proposition~\ref{span}.
+
+\section{Computing the representatives}
+
+For integral counts, the graph of \(F_j\) at its lower boundary can be enforced with one integer epigraph variable \(v_j\). With \(1\le k\le n_j\) use the rows
+\[
+  v_j\ \ge\ F_j(k-1)+w_{j,k}(z_j-k+1),\qquad \sum_j v_j\le b.
+\]
+The maximum of these affine lower bounds at each integer \(z_j\) is \(F_j(z_j)\), by weight order. Thus the epigraph system gives precisely the required budget test on profiles. Feasibility with \(\gamma^\mathsf T z\ge\beta+1\) decides whether the candidate is violated.
+
+For each adjacent pair, force the later item in and the earlier one out. Subtract the forced item's weight and coefficient from \(b,\beta\), remove both items, and apply the tight-profile test to the remaining groups. A feasible profile yields an actual witness by taking its prefix among the remaining items. The companion witness is obtained by exchanging the two items. This takes \(n-q\) calls. A group emptied by fixing items can be dropped.
+
+To find class and slice minima, substitute \(z_j=2s_j+\rho_j\), where \(\rho\in\{0,1\}^q\), impose any specified slice, and minimize \(H\). Per parity vector there is one unrestricted call and at most \(\sum_j(n_j+1)=n+q\) slice calls. Mixed-radix coefficients have \(O(n+1)\) bits since \(\prod_j(n_j+1)\le 2^n\). All epigraph rows have polynomial encoding length. Fixed-dimensional integer programming \cite{lenstra} now yields the stated FPT bit bound. An optimization call can alternatively be implemented by feasibility and binary search on the range of \(H\).
+
+Insert representative rows and the augmented rows of both endpoints of each witnessed adjacent exchange into a rational row basis. Lemma~\ref{exchange} and Proposition~\ref{span} prove that the final rows span exactly the augmented tight points. Every retained basis row comes from a tight binary point. If the rank is \(r>0\), those points give an affine basis of dimension \(r-1\). Rank zero denotes an empty tight set. In a full-dimensional knapsack of dimension \(n\), validity and \(r=n\) are precisely the desired facet test. This proves Theorem~\ref{main}.
+
+\begin{thebibliography}{9}
+\bibitem{cz} R. Chen and H. Zhu. \href{https://doi.org/10.1287/moor.2024.0481}{The complexity of recognizing facets for the knapsack polytope}. \emph{Math. Oper. Res.}, published online 2025.
+
+\bibitem{ranknote} \href{https://ai-in-math-or.github.io/open-problems-in-or/data/llm_math_export/solution_progress/W4416295153_p0/partial_progress/34.pdf}{A rank-counting reduction for knapsack facet recognition with few candidate coefficients}. AI in Mathematical Operations Research, research note, June 25, 2026.
+
+\bibitem{lenstra} H. W. Lenstra, Jr. \href{https://doi.org/10.1287/moor.8.4.538}{Integer programming with a fixed number of variables}. \emph{Math. Oper. Res.} 8 (1983), 538--548.
+\end{thebibliography}
+\end{document}
